@@ -252,7 +252,14 @@ static AnaCrop cropOf(const AnaGeoBucket& g, int w, int h) {
     };
     auto rows = [&](int side) {
         int y = dead(g.rS, g.rQ, h, side == 1, h / 12, std::min(4.0, S / 2));
-        auto noisy = [&](int i) { const int m = med(&g.rowNoise[((size_t)side * ER + i) * NB]); return m > 26; };   // ratio > 1.3
+        // bottom: a line is noise if it is noisy (ratio > 1.3) in at least 15 % of the frames: head switching moves by
+        // a line or two from frame to frame, and a line that flickers a third of the time is visible
+        auto noisy = [&](int i) {
+            const uint16_t* hst = &g.rowNoise[((size_t)side * ER + i) * NB]; int tot = 0, hi = 0;
+            for (int b = 0; b < NB; b++) { tot += hst[b]; if (b > 26) hi += hst[b]; }
+            if (side == 0) return tot >= 10 && hi * 2 > tot;      // top: half-lines are there in most frames
+            return tot >= 10 && hi * 100 >= tot * 15;
+        };
         while (y < 16 && (noisy(y) || noisy(y + 1) || noisy(y + 2))) y++;
         return y;
     };
