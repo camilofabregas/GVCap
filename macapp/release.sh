@@ -71,4 +71,11 @@ mkdir -p ../dist
 ZIP="../dist/GVCap-$VERSION-macOS-AppleSilicon.zip"; rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 echo "OK: $(cd ../dist && pwd)/$(basename "$ZIP")  ($(du -h "$ZIP" | cut -f1))"
+# disk image: the app next to a link to Applications, to install by dragging
+DMG="../dist/GVCap-$VERSION-macOS-AppleSilicon.dmg"; STAGE="build/release/dmg"
+rm -rf "$STAGE" "$DMG"; mkdir -p "$STAGE"
+cp -R "$APP" "$STAGE/"; ln -s /Applications "$STAGE/Applications"
+hdiutil create -volname "GVCap $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
+rm -rf "$STAGE"
+echo "OK: $(cd ../dist && pwd)/$(basename "$DMG")  ($(du -h "$DMG" | cut -f1))"
 otool -L "$APP/Contents/MacOS/GVCap"

@@ -14,9 +14,9 @@ alternative that works with the GV-USB2, this is it.
 
 ## Download
 
-1. Download `GVCap-0.3-macOS-AppleSilicon.zip` from [Releases](https://github.com/camilofabregas/GVCap/releases/latest)
-   and double-click it to unzip.
-2. Drag **GVCap** to your Applications folder.
+1. Download `GVCap-0.3-macOS-AppleSilicon.dmg` from [Releases](https://github.com/camilofabregas/GVCap/releases/latest)
+   and open it.
+2. Drag **GVCap** onto the **Applications** folder next to it. (A `.zip` with the same app is also available.)
 3. The first time only: GVCap is not signed with an Apple developer certificate, so macOS asks for confirmation.
    - **macOS 15 Sequoia or later:** open GVCap, click **Done** in the warning, then go to
      **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
@@ -61,7 +61,7 @@ Nothing else to install: the app includes everything it needs.
 1. Install the Xcode command line tools: `xcode-select --install`
 2. Either:
    - **Self-contained app** (what Releases ship): `cd macapp && ./release.sh`. It downloads and builds FFmpeg (only
-     the HuffYUV encoder) and libusb as static libraries, and writes `dist/GVCap-<version>-macOS-AppleSilicon.zip`.
+     the HuffYUV encoder) and libusb as static libraries, and writes `dist/GVCap-<version>-macOS-AppleSilicon.dmg` and `.zip`.
    - **Development build:** install [Homebrew](https://brew.sh), then `cd macapp && ./build.sh` (installs libusb,
      ffmpeg and pkg-config if needed) → `macapp/GVCap.app`.
 
