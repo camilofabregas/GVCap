@@ -1342,12 +1342,7 @@ struct AnalysisView: View {
                 stat("Damaged", a.damaged, "frames built from an incomplete signal")
                 stat("Duplicated", a.duplicated, "identical to the previous frame")
             }
-            if a.edgeBlank {
-                note("film", .secondary, "Tape picture from \(hms(a.pictureStart)) to \(hms(a.pictureEnd)). Before and after, no picture from the tape (the VCR's screen): trim it when editing.")
-            }
-            if a.stretches.isEmpty {
-                note("checkmark.circle", .green, "No stretches without picture or with signal problems.")
-            } else {
+            if !a.stretches.isEmpty {
                 ForEach(a.stretches) { s in
                     HStack(spacing: 12) {
                         thumbView(s.thumb).frame(width: 80, height: 60)

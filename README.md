@@ -112,7 +112,7 @@ pass and how to set up the next one.
 
 | Section | What it tells you |
 |---|---|
-| **Frames** | The four counters, plus every stretch where the tape lost sync, showed snow or the VCR's blue screen, each with a thumbnail and its time range. |
+| **Frames** | The four counters. If something went wrong, the stretches where it happened (lost sync, snow, a gap without picture in the middle of the tape), each with a thumbnail and its time range. |
 | **Audio** | How closely the audio followed the video, how fast the VCR really ran, the peak level and any clipping. |
 | **Levels** | Where the darkest and brightest scenes landed, and the **brightness and contrast to use**, with an **Apply** button. If the tape holds recordings with clearly different levels, you get settings **for each part**, with its time range. |
 | **Borders** | How many pixels to crop on each side: the black bars and the head-switching noise at the bottom. |
