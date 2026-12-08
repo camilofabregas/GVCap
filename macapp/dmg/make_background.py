@@ -19,11 +19,7 @@ def render(scale):
     d = ImageDraw.Draw(im)
     # title
     bold = ImageFont.truetype(FONT + "InterDisplay-Bold.otf", 60 * S)
-    light = ImageFont.truetype(FONT + "InterDisplay-Light.otf", 60 * S)
-    x, y = 58 * S, 44 * S
-    d.text((x, y), "GVCap", font=bold, fill=(255, 255, 255))
-    x += d.textlength("GVCap ", font=bold)
-    d.text((x, y), "VHS Capture", font=light, fill=(220, 226, 255))
+    d.text((W * S / 2 - d.textlength("GVCap", font=bold) / 2, 44 * S), "GVCap", font=bold, fill=(255, 255, 255))
     # curved arrow from the app to Applications: cassette orange -> red -> icon blue
     pts = []
     p0, p1, p2, p3 = (250, 268), (300, 175), (335, 262), (398, 256)
