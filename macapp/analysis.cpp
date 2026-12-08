@@ -327,12 +327,16 @@ AnaResult analyzeCapture(const LevelCollector& lc, std::vector<AnaEvent> events,
         size_t j = i; int so = 0, bl = 0, nc = 0;
         while (j < W.size() && !isContent(W[j])) { so += W[j].solid; bl += W[j].black; nc += r.bw ? 0 : W[j].noColor; j++; }
         double t0 = W[i].t, t1 = j < W.size() ? W[j].t : W[j - 1].t + 2;
-        if (t1 - t0 >= 6) {
+        const bool atStart = i == 0, atEnd = j == W.size();
+        if (t1 - t0 >= 6 || ((atStart || atEnd) && !(atStart && atEnd))) {
             int kind = nc >= so && nc >= bl ? 1 : so >= bl ? 2 : 3;
-            blanks.push_back({ t0, t1, kind, 0, 0, 0 });
+            if ((atStart || atEnd) && !(atStart && atEnd)) r.edgeBlank = true;   // before Play / after the tape: normal
+            else blanks.push_back({ t0, t1, kind, 0, 0, 0 });
         }
         i = j;
     }
+    { size_t a = 0, b = W.size(); while (a < b && !isContent(W[a])) a++; while (b > a && !isContent(W[b - 1])) b--;
+      if (a < b) { r.picStart = W[a].t; r.picEnd = b < W.size() ? W[b].t : W[b - 1].t + W[b - 1].frames / lc.fps; } }
     // trouble spots from the timeline events, clustered (gap up to 20 s)
     std::sort(events.begin(), events.end(), [](const AnaEvent& a, const AnaEvent& b) { return a.t < b.t; });
     std::vector<AnaStretch> trouble;

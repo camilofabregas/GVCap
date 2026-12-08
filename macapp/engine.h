@@ -91,6 +91,7 @@ typedef struct {
     int width, height; int cropValid, cropL, cropR, cropT, cropB, cropFromScreen;   /* pixels to crop from each edge (even) */
     int nParts; VhsAnaPart parts[4];
     int nStretches, moreStretches; VhsAnaStretch stretches[32];
+    int edgeBlank; double pictureStart, pictureEnd;   /* VCR screen before / after the tape: picture runs between these */
     char file[1024];
 } VhsAnalysis;
 int         vhs_get_analysis(VhsEngine*, VhsAnalysis* out);                       // 1 = available

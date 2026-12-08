@@ -291,6 +291,7 @@ static void writeReport(VhsEngine* e) {
             if (p.altB >= 0) fprintf(f, "; to keep the highlights too: brightness %d, contrast %d", p.altB, p.altC);
             fprintf(f, "\n");
         }
+        if (a.edgeBlank) fprintf(f, "Tape picture from %s to %s (before and after: no picture from the tape, e.g. the VCR's screen)\n", hms(a.picStart).c_str(), hms(a.picEnd).c_str());
         static const char* kinds[] = { "unstable signal", "no picture (snow / no signal)", "VCR screen or solid colour", "black" };
         for (const AnaStretch& s : a.stretches) {
             fprintf(f, "Stretch %s-%s: %s", hms(s.t0).c_str(), hms(s.t1).c_str(), kinds[s.kind & 3]);
@@ -616,6 +617,7 @@ int vhs_get_analysis(VhsEngine* e, VhsAnalysis* o) {
         const AnaStretch& x = a.stretches[i];
         o->stretches[i] = { x.t0, x.t1, x.kind, x.damaged, x.inserted, x.realigns };
     }
+    o->edgeBlank = a.edgeBlank; o->pictureStart = a.picStart; o->pictureEnd = a.picEnd;
     o->curBrightness = e->pic[0] + 128; o->curContrast = (int)lround(e->pic[1] / 1.022);
     snprintf(o->file, sizeof o->file, "%s", e->lastFile.c_str());
     return 1;

@@ -71,6 +71,9 @@ struct AnaPart {
 struct AnaResult {
     std::vector<AnaPart> parts;
     std::vector<AnaStretch> stretches;
+    // no tape picture at the very start / end (VCR screen before Play, after the tape ends): not listed as
+    // stretches; the picture runs from picStart to picEnd instead (edgeBlank tells whether there was any)
+    bool edgeBlank = false; double picStart = 0, picEnd = 0;
     bool bw = false;                 // the tape has no colour at all (black and white recording)
     bool mono = false;               // both audio channels identical
     AnaCrop crop;                    // for the whole tape (covers every part)

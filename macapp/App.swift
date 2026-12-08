@@ -1216,6 +1216,7 @@ struct CaptureAnalysis {
     let curB, curC: Int
     let width, height: Int; let crop: CropInfo?; let cropFromScreen: Bool; let still: CGImage?
     let parts: [AnaPartInfo]; let stretches: [AnaStretchInfo]; let moreStretches: Int
+    let edgeBlank: Bool; let pictureStart, pictureEnd: Double
 
     init(_ a0: VhsAnalysis, engine: OpaquePointer?) {
         var a = a0
@@ -1252,6 +1253,7 @@ struct CaptureAnalysis {
                            thumb: thumb((x.t0 + x.t1) / 2))
         }
         moreStretches = Int(a.moreStretches)
+        edgeBlank = a.edgeBlank != 0; pictureStart = a.pictureStart; pictureEnd = a.pictureEnd
     }
 }
 
@@ -1340,8 +1342,11 @@ struct AnalysisView: View {
                 stat("Damaged", a.damaged, "frames built from an incomplete signal")
                 stat("Duplicated", a.duplicated, "identical to the previous frame")
             }
+            if a.edgeBlank {
+                note("film", .secondary, "Tape picture from \(hms(a.pictureStart)) to \(hms(a.pictureEnd)). Before and after, no picture from the tape (the VCR's screen): trim it when editing.")
+            }
             if a.stretches.isEmpty {
-                note("checkmark.circle", .green, "No stretches with signal problems.")
+                note("checkmark.circle", .green, "No stretches without picture or with signal problems.")
             } else {
                 ForEach(a.stretches) { s in
                     HStack(spacing: 12) {
