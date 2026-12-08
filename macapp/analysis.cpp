@@ -39,7 +39,7 @@ void LevelCollector::addFrame(const uint8_t* f, const uint32_t* hist, int b, int
     // solid: nearly the whole picture at one level (VCR blue screen with its on-screen text, grey screens)
     int mode = 0; for (int i = 1; i < 256; i++) if (hist[i] > hist[mode]) mode = i;
     uint64_t near = 0; for (int i = std::max(0, mode - 10); i <= std::min(255, mode + 10); i++) near += hist[i];
-    const bool noColor = sat < 0.3, black = p9 < 40 && sd < 8, solid = !black && ((p9 - p0 < 20 && sd < 8) || near * 100 >= n * 70);
+    const bool noColor = sat < 0.3, black = p9 < 40 && sd < 8, solid = !black && ((p9 - p0 < 20 && sd < 8) || (mode >= 45 && near * 100 >= n * 70));   // a dark scene also has most pixels at one level
     const bool content = !noColor && !solid && !black, contentAny = !solid && !black;
     frames++; if (noColor) noColorFrames++;
     cur.frames++; if (solid) cur.solid++; else if (black) cur.black++; if (noColor) cur.noColor++;

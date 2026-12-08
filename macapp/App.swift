@@ -1357,8 +1357,13 @@ struct AnalysisView: View {
                     }
                 }
                 if a.moreStretches > 0 { Text("\(a.moreStretches) more in the report.").font(.caption).foregroundStyle(.secondary) }
-                Text("Inserted and damaged frames in these stretches come from the tape itself (lost or unstable sync); a VCR with a line TBC can reduce them.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                if a.stretches.contains(where: { $0.kind == 0 }) {
+                    Text("Inserted and damaged frames in these stretches come from the tape itself (lost or unstable sync); a VCR with a line TBC can reduce them.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("Stretches of the recording without picture from the tape, for example the start or end of the recordings on it. Useful to know where to cut.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
             }
             if a.restarts > 0 { note("arrow.clockwise", .orange, "The USB video stream stopped and was restarted \(a.restarts)×; the gap was filled to keep the timeline.") }
         }
@@ -1366,9 +1371,9 @@ struct AnalysisView: View {
 
     func stretchKind(_ k: Int) -> String {
         switch k {
-        case 1: return "No picture (snow or no signal)"
-        case 2: return "VCR screen or solid colour (no tape content)"
-        case 3: return "Black"
+        case 1: return "No picture: snow or no signal (blank tape)"
+        case 2: return "VCR screen: no picture from the tape here (blue or grey screen)"
+        case 3: return "Black screen"
         default: return "Unstable signal"
         }
     }
