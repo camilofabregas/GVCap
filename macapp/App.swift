@@ -1084,6 +1084,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let hook = { (name: String) in FileManager.default.fileExists(atPath: devDir.appendingPathComponent(name).path) }
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        // Development use: demo mode plays _dev/demo.uyvy (+ demo.pcm) instead of the test pattern.
+        if model.demo && hook("demo.uyvy") {
+            setenv("GVCAP_DEMO_FRAMES", devDir.appendingPathComponent("demo.uyvy").path, 1)
+            if hook("demo.pcm") { setenv("GVCAP_DEMO_AUDIO", devDir.appendingPathComponent("demo.pcm").path, 1) }
+        }
         model.start()
         // Development use: --snapshot FILE.png [--record] saves an image of the window and quits.
         if let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count {
@@ -1093,8 +1098,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if hook("timer-test") { model.timerTestSeconds = 5 }
             if hook("clear-name") { model.fileName = "" }
             if args.contains("--record") { DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { model.toggleRecording() } }
-            let anaTest = hook("analysis-test")                          // stop at 10 s: the analysis sheet opens
-            if anaTest { DispatchQueue.main.asyncAfter(deadline: .now() + 10.0) { if model.isRecording { model.toggleRecording() } } }
+            let anaTest = hook("analysis-test")                          // stop at 10 s (or the seconds in the file): the analysis sheet opens
+            let anaStop = anaTest ? (Double((try? String(contentsOf: devDir.appendingPathComponent("analysis-test"), encoding: .utf8))?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? "") ?? 10) : 10
+            if anaTest { DispatchQueue.main.asyncAfter(deadline: .now() + anaStop) { if model.isRecording { model.toggleRecording() } } }
             // From 6 to 9 s brightness moves as if someone dragged the slider (nothing saved), then returns.
             if !anaTest { DispatchQueue.main.asyncAfter(deadline: .now() + 6.0) {
                 let original = model.brightness
@@ -1105,7 +1112,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     model.setPicture(0, original + 20 * sin(Double(k) / 8), key: "brightness", persist: false)
                 }
             } }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 14.0) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + max(14.0, anaStop + 4)) {
                 func log(_ t: String) { FileHandle.standardError.write((t + "\n").data(using: .utf8)!) }
                 log("windows: \(NSApp.windows.count) visible: \(NSApp.windows.filter { $0.isVisible }.count)")
                 log("timerOn=\(model.timerOn) minutes=\(model.timerMinutes) limit=\(model.timerLimitSeconds)")

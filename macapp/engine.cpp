@@ -192,9 +192,19 @@ static void demoLoop(VhsEngine* e) {
     std::vector<uint8_t> f((size_t)W * H * 2); std::vector<int16_t> a;
     static const uint8_t bars[7][3] = { {180,128,128}, {162,44,142}, {131,156,44}, {112,72,58}, {84,184,198}, {65,100,212}, {35,212,114} };   // Y,U,V at 75 %
     int64_t t0 = now100(); uint64_t n = 0, asamp = 0; double ph = 0; uint32_t seed = 7;
+    // Optional real footage instead of the test pattern (development, screenshots): raw UYVY frames of the
+    // current size and, optionally, 48 kHz stereo 16-bit PCM; both loop.
+    const char* vp = getenv("GVCAP_DEMO_FRAMES"); const char* ap = getenv("GVCAP_DEMO_AUDIO");
+    FILE* vf = vp ? fopen(vp, "rb") : nullptr; FILE* af = ap ? fopen(ap, "rb") : nullptr;
+    auto readLoop = [](FILE* fh, void* dst, size_t bytes) {
+        size_t got = fread(dst, 1, bytes, fh);
+        if (got < bytes) { rewind(fh); got += fread((uint8_t*)dst + got, 1, bytes - got, fh); }
+        return got == bytes;
+    };
     while (e->demoRun) {
         int64_t ts = t0 + (int64_t)(n * 1e7 / fps), te = t0 + (int64_t)((n + 1) * 1e7 / fps);
         int sweep = (int)(n * 4 % W);
+        if (!(vf && readLoop(vf, f.data(), f.size())))
         for (int y = 0; y < H; y++) {
             uint8_t* row = &f[(size_t)y * W * 2];
             for (int x = 0; x < W; x += 2) {
@@ -209,12 +219,15 @@ static void demoLoop(VhsEngine* e) {
         uint64_t wantSamples = (uint64_t)((n + 1) * 48000.0 / fps); size_t k = (size_t)(wantSamples - asamp);
         a.resize(k * 2);
         double beat = 0.5 + 0.5 * sin(n * 0.08);
+        if (!(af && readLoop(af, a.data(), k * 4)))
         for (size_t i = 0; i < k; i++) { a[2 * i] = (int16_t)(8000 * sin(ph)); a[2 * i + 1] = (int16_t)(8000 * beat * sin(ph)); ph += 2 * M_PI * 440 / 48000; if (ph > 2 * M_PI) ph -= 2 * M_PI; }
         e->sink.onAudio((const uint8_t*)a.data(), (uint32_t)(k * 4), t0 + (int64_t)(asamp * 1e7 / 48000), t0 + (int64_t)(wantSamples * 1e7 / 48000));
         asamp = wantSamples; n++;
         int64_t wait = te - now100();
         if (wait > 0) std::this_thread::sleep_for(std::chrono::microseconds(wait / 10));
     }
+    if (vf) fclose(vf);
+    if (af) fclose(af);
 }
 
 // ---- report -------------------------------------------------------------------------------------------

@@ -220,10 +220,10 @@ static AnaCrop cropOf(const AnaGeoBucket& g, int w, int h) {
     auto msd = [&](const std::vector<double>& S, const std::vector<double>& Q, int i, double& m, double& sd) {
         m = S[i] / g.n; sd = std::sqrt(std::max(0.0, Q[i] / g.n - m * m));
     };
-    std::vector<double> cs(w);
+    std::vector<double> cs(w); double S = 0;
     for (int x = 0; x < w; x++) { double m; msd(g.cS, g.cQ, x, m, cs[x]); }
     { std::vector<double> v(cs.begin() + w / 4, cs.begin() + 3 * w / 4); std::nth_element(v.begin(), v.begin() + v.size() / 2, v.end());
-      if (v[v.size() / 2] < 6) return k; }                         // a still picture: nothing tells border from picture
+      S = v[v.size() / 2]; if (S < 2) return k; }                   // a still picture: nothing tells border from picture
     // dead: dark, unchanging and at the level of the outermost line (a dark static object near the edge is not)
     auto dead = [&](const std::vector<double>& S, const std::vector<double>& Q, int n, bool rev, int lim, double maxSd) {
         int i = 0; double m, sd, m0 = -1;
@@ -243,7 +243,7 @@ static AnaCrop cropOf(const AnaGeoBucket& g, int w, int h) {
         return NB - 1;
     };
     auto cols = [&](int side) {
-        int x = dead(g.cS, g.cQ, w, side == 1, w / 10, 2.5);
+        int x = dead(g.cS, g.cQ, w, side == 1, w / 10, std::min(2.5, S / 4));   // a bar is much stiller than the picture
         for (int lim = x + 6; x < lim && x < EC; x++) {
             const int m = med(&g.colRatio[((size_t)side * EC + x) * NB]);
             if (m < 0 || m >= 36) break;                            // ratio >= 0.9: picture
@@ -251,7 +251,7 @@ static AnaCrop cropOf(const AnaGeoBucket& g, int w, int h) {
         return x;
     };
     auto rows = [&](int side) {
-        int y = dead(g.rS, g.rQ, h, side == 1, h / 12, 4);
+        int y = dead(g.rS, g.rQ, h, side == 1, h / 12, std::min(4.0, S / 2));
         auto noisy = [&](int i) { const int m = med(&g.rowNoise[((size_t)side * ER + i) * NB]); return m > 26; };   // ratio > 1.3
         while (y < 16 && (noisy(y) || noisy(y + 1) || noisy(y + 2))) y++;
         return y;
