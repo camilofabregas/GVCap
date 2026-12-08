@@ -1,0 +1,25 @@
+# build output
+macapp/build/
+macapp/GVCap.app/
+macapp/VHSRec.app/
+mac/gvcap-cli
+mac/vhsrec-mac
+windows/dist/
+windows/diag/dist/
+*.o
+*.pdb
+
+# development and measurements
+macapp/_dev/
+
+# macOS
+.DS_Store
+
+# old source archive
+_fuente_inicial.zip
+
+# kept outside the public project (not part of GVCap)
+_archive/
+
+# release builds
+dist/
