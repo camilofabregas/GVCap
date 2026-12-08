@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Lossless VHS capture for the I-O DATA GV-USB2 on macOS</b><br>
-  <sub>The capture discipline of AmaRecTV, native on the Mac. No drivers to install.</sub>
+  <sub>AmaRecTV and VirtualDub-grade captures, now on the Mac. No drivers required.</sub>
 </p>
 
 <p align="center">
