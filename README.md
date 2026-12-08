@@ -30,8 +30,8 @@
 
 ---
 
-The **GV-USB2** is the USB capture device most often recommended for digitizing VHS, Hi8 and Video8 on the
-digitalFAQ and VideoHelp forums, but it only ever had drivers for Windows. **GVCap** brings it to the Mac: it talks
+The **GV-USB2** is one of the most recommended USB capture devices for digitizing VHS on specialized forums like
+digitalFAQ and VideoHelp, but it only ever had drivers for Windows. **GVCap** brings it to the Mac: it talks
 to the device directly over USB, records **lossless HuffYUV AVI**, accounts for **every single frame**, and keeps
 the audio **in sync for the whole tape**.
 
