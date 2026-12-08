@@ -11,9 +11,9 @@
 
 <p align="center">
   <a href="https://github.com/camilofabregas/GVCap/releases/latest"><img src="https://img.shields.io/github/v/release/camilofabregas/GVCap?style=for-the-badge&label=download&color=2f6fe4" alt="Download"></a>
-  <img src="https://img.shields.io/badge/macOS-13%2B-1f2a5c?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 13+">
-  <img src="https://img.shields.io/badge/Apple%20silicon-native-1f2a5c?style=for-the-badge" alt="Apple silicon">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-e04848?style=for-the-badge" alt="GPL-3.0"></a>
+  <img src="docs/badges/macos.svg" alt="macOS 13+">
+  <img src="docs/badges/apple-silicon.svg" alt="Apple silicon">
+  <a href="LICENSE"><img src="docs/badges/license.svg" alt="GPL-3.0"></a>
 </p>
 
 <p align="center">
