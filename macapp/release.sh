@@ -71,11 +71,13 @@ mkdir -p ../dist
 ZIP="../dist/GVCap-$VERSION-macOS-AppleSilicon.zip"; rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 echo "OK: $(cd ../dist && pwd)/$(basename "$ZIP")  ($(du -h "$ZIP" | cut -f1))"
-# disk image: the app next to a link to Applications, to install by dragging
-DMG="../dist/GVCap-$VERSION-macOS-AppleSilicon.dmg"; STAGE="build/release/dmg"
-rm -rf "$STAGE" "$DMG"; mkdir -p "$STAGE"
-cp -R "$APP" "$STAGE/"; ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "GVCap $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
-rm -rf "$STAGE"
+# disk image with the usual installer window: background, the app on the left, Applications on the right.
+# dmgbuild (Python) writes the window layout directly, without scripting the Finder.
+DMG="../dist/GVCap-$VERSION-macOS-AppleSilicon.dmg"; rm -f "$DMG"
+DMGENV="build/dmgenv"
+[ -x "$DMGENV/bin/dmgbuild" ] || { python3 -m venv "$DMGENV" && "$DMGENV/bin/pip" install -q dmgbuild; }
+tiffutil -cathidpicheck dmg/background.png dmg/background@2x.png -out build/release/background.tiff 2>/dev/null
+"$DMGENV/bin/dmgbuild" -s dmg/settings.py -D app="$APP" -D background=build/release/background.tiff \
+  -D icon=icon/AppIcon.icns "GVCap $VERSION" "$DMG" >/dev/null
 echo "OK: $(cd ../dist && pwd)/$(basename "$DMG")  ($(du -h "$DMG" | cut -f1))"
 otool -L "$APP/Contents/MacOS/GVCap"
